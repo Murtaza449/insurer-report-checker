@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+# Reports belong to the companies, so they are downloaded and not republished
+data/

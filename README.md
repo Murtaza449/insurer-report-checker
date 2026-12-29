@@ -1,1 +1,27 @@
-# insurer-report-checker
+# Insurer report checker
+
+Answers questions about insurers' annual reports, shows the page and quote behind each answer, and refuses to answer when the evidence doesn't hold up.
+
+*Work in progress. Accuracy results will be added once the tool has been tested on hand-checked questions.*
+
+## How it works
+
+1. **Prepare:** `prepare.py` downloads the 2025 annual reports of AIA, Prudential and FWD, and saves the text of every page.
+2. **Search:** `search.py` finds the passages most likely to hold the answer.
+3. **Ask:** `ask.py` has a small AI model, running on the same machine, answer from those passages only.
+4. **Check:** ordinary code, not AI, confirms that the quote is really in the report and contains the answer. If not, the answer is rejected.
+
+The check shows that the evidence is real. It can't tell whether the model picked the wrong year or the wrong measure, which is why accuracy is tested separately.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python prepare.py
+ollama serve                 # in a second terminal
+ollama pull qwen3.5:4b
+python ask.py AIA "What was the shareholder capital ratio at 31 December 2025?"
+python -m pytest
+```
+
+The reports belong to the companies, so they are downloaded and not stored here.

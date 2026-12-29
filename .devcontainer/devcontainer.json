@@ -1,0 +1,7 @@
+{
+  "name": "insurer-report-checker",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+  "postCreateCommand": "pip install -r requirements.txt && sudo apt-get update && sudo apt-get install -y zstd && curl -fsSL https://ollama.com/install.sh | sh",
+  "customizations": { "vscode": { "extensions": ["ms-python.python"] } }
+}
