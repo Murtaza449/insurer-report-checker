@@ -1,0 +1,92 @@
+"""Score the tool's figures against the ones looked up by hand.
+
+Usage:  python score.py
+
+Reads results.csv (the tool) and checks.csv (by hand). In checks.csv, write
+"not reported" when a company does not give a figure.
+"""
+import csv
+import re
+from collections import Counter
+from decimal import Decimal
+from pathlib import Path
+
+from search import words
+
+HERE = Path(__file__).parent
+# Words too general to show what a number is
+GENERAL = {"total", "group", "new", "company", "limited", "aia", "basis", "over"}
+
+
+def read(path):
+    with path.open(newline="", encoding="utf-8-sig") as file:
+        return {(r["company"], r["figure"]): r for r in csv.DictReader(file)}
+
+
+def parse(text):
+    """Return (amount, half a unit of its last digit, is it a percentage)."""
+    match = re.search(r"\d[\d,]*(?:\.\d+)?", text)
+    if not match:
+        return None
+    number = Decimal(match.group().replace(",", ""))
+    step = Decimal(1).scaleb(number.as_tuple().exponent) / 2
+    scale = 1000 if re.search(r"billion|\d\s*bn\b|\$\s*bn\b", text, re.I) else 1
+    percent = bool(re.search(r"%|per ?cent\b(?!s)", text, re.I))
+    return number * scale, step * scale, percent
+
+
+def same(tool, hand):
+    """Equal once rounded to the less precise one: $37.8bn matches $37,812m."""
+    a, b = parse(tool), parse(hand)
+    if not a or not b or a[2] != b[2]:
+        return False
+    return abs(a[0] - b[0]) <= (0 if a[1] == b[1] else max(a[1], b[1]))
+
+
+def outcome(result, hand):
+    if not hand.strip():
+        return "unchecked"
+    answered, reported = result["status"] == "supported", hand.strip().lower() != "not reported"
+    if not answered:
+        return "missed" if reported else "correct refusal"
+    return "correct" if reported and same(result["value"], hand) else "wrong"
+
+
+def weak_evidence(result):
+    """Quotes that are real but do not show, by themselves, what the number is."""
+    if result["status"] != "supported":
+        return ""
+    problems = []
+    if not (set(words(result["company_term"])) - GENERAL) & set(words(result["quote"])):
+        problems.append("quote does not name the figure")
+    if "2025" not in result["quote"]:
+        problems.append("quote does not give the year")
+    return "; ".join(problems)
+
+
+def main():
+    if not (HERE / "results.csv").exists():
+        raise SystemExit("No results.csv yet. Run: python figures.py")
+    results, checks = read(HERE / "results.csv"), read(HERE / "checks.csv")
+    tally, weak = Counter(), []
+    for key, result in results.items():
+        hand = checks.get(key, {}).get("correct_value") or ""
+        verdict = outcome(result, hand)
+        tally[verdict] += 1
+        if verdict in ("wrong", "missed"):
+            print(f"{verdict.upper()}: {key[0]}, {key[1]}: tool said "
+                  f"{result['value'] or result['status']}, correct is {hand}")
+        if weak_evidence(result):
+            weak.append(f"{key[0]}, {key[1]}: {weak_evidence(result)} (page {result['page']})")
+    checked = sum(tally.values()) - tally["unchecked"]
+    right = tally["correct"] + tally["correct refusal"]
+    print(f"\nChecked by hand: {checked} of {len(results)}")
+    if checked:
+        print(f"Right: {right} of {checked} ({right / checked:.0%})")
+        print(f"Wrong answers given: {tally['wrong']}, figures missed: {tally['missed']}")
+    print(f"\nEvidence to look at yourself: {len(weak)}")
+    print("\n".join(f"  {line}" for line in weak))
+
+
+if __name__ == "__main__":
+    main()

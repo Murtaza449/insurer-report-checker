@@ -12,7 +12,7 @@ Answers questions about insurers' annual reports, shows the page and quote behin
 4. **Check:** ordinary code, not AI, confirms that the quote is really in the report and contains the answer. If not, the answer is rejected.
 5. **Compare:** `figures.py` repeats this for 10 key figures per insurer and saves them to `results.csv`, next to the term each company uses.
 
-`checks.csv` holds the correct figures, looked up by hand.
+`checks.csv` holds the correct figures, looked up by hand. `score.py` compares the two, and lists quotes that are real but don't show what the number is or which year it's for.
 
 The check shows that the evidence is real. It can't tell whether the model picked the wrong year or the wrong measure, which is why accuracy is tested separately.
 
@@ -25,6 +25,7 @@ ollama serve                 # in a second terminal
 ollama pull qwen3.5:4b
 python ask.py AIA "What was the shareholder capital ratio at 31 December 2025?"
 python figures.py            # all 10 figures for all 3 insurers
+python score.py              # compare with the hand-checked figures
 python -m pytest
 ```
 
