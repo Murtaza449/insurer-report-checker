@@ -19,29 +19,72 @@ from search import Search
 RESULTS = Path(__file__).parent / "results.csv"
 COLUMNS = ["company", "figure", "company_term", "status", "value", "page",
            "quote", "reason", "attempts", "pages_searched"]
-COMPANIES = ["AIA", "Prudential", "FWD"]
+COMPANIES = ["AIA", "Prudential", "FWD", "Manulife"]
+UNSEEN = {"Manulife"}  # never used to improve the tool, so its score is the fair one
 
 # Each insurer has its own name for a similar measure, so we ask in its own words.
 # Similar is not identical: the term is saved next to every value for that reason.
 TERMS = {
-    "Net profit": ("net profit attributable to shareholders", "IFRS profit after tax",
-                   "net profit attributable to equity holders"),
-    "Operating profit after tax": ("operating profit after tax (OPAT)",
-                                   "adjusted operating profit after tax",
-                                   "operating profit after tax"),
-    "New business value": ("value of new business (VONB)", "new business profit",
-                           "value of new business (VNB)"),
-    "New business margin": ("VONB margin", "new business margin (% APE)", "new business margin"),
-    "New sales": ("annualised new premiums (ANP)", "APE sales", "new business sales (APE)"),
-    "Solvency ratio": ("shareholder capital ratio",
-                       "shareholder GWS coverage ratio over GPCR",
-                       "Group LCSM cover ratio (PCR basis)"),
-    "Embedded value": ("EV Equity", "Group TEV equity", "Group embedded value (EV)"),
-    "Total assets": ("total assets",) * 3,
-    "Shareholders' equity": ("total equity attributable to shareholders of AIA Group Limited",
-                             "IFRS shareholders' equity",
-                             "total equity attributable to shareholders of the Company"),
-    "Dividend per share": ("total dividend per share",) * 3,
+    "Net profit": (
+        "net profit attributable to shareholders",
+        "IFRS profit after tax",
+        "net profit attributable to equity holders",
+        "net income attributed to shareholders",
+    ),
+    "Operating profit after tax": (
+        "operating profit after tax (OPAT)",
+        "adjusted operating profit after tax",
+        "operating profit after tax",
+        "core earnings",
+    ),
+    "New business value": (
+        "value of new business (VONB)",
+        "new business profit",
+        "value of new business (VNB)",
+        "new business value (NBV)",
+    ),
+    "New business margin": (
+        "VONB margin",
+        "new business margin (% APE)",
+        "new business margin",
+        "NBV margin",
+    ),
+    "New sales": (
+        "annualised new premiums (ANP)",
+        "APE sales",
+        "new business sales (APE)",
+        "APE sales",
+    ),
+    "Solvency ratio": (
+        "shareholder capital ratio",
+        "shareholder GWS coverage ratio over GPCR",
+        "Group LCSM cover ratio (PCR basis)",
+        "LICAT ratio",
+    ),
+    "Embedded value": (
+        "EV Equity",
+        "Group TEV equity",
+        "Group embedded value (EV)",
+        "embedded value",
+    ),
+    "Total assets": (
+        "total assets",
+        "total assets",
+        "total assets",
+        "total assets",
+    ),
+    "Shareholders' equity": (
+        "total equity attributable to shareholders of AIA Group Limited",
+        "IFRS shareholders' equity",
+        "total equity attributable to shareholders of the Company",
+        "total shareholders and other equity holders' equity",
+    ),
+    "Dividend per share": (
+        "total dividend per share",
+        "total dividend per share",
+        "total dividend per share",
+        "dividends per common share",
+    ),
 }
 # Statements give this profit twice. These two companies headline the shareholders' part.
 NOTES = {(company, "Operating profit after tax"):

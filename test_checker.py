@@ -154,3 +154,15 @@ def test_redo_removes_only_the_chosen_figures(tmp_path):
     path.write_text('company,figure,quote\nAIA,Net profit,"a, b\nc"\nFWD,Net profit,d\n', encoding="utf-8")
     assert remove(path, {"FWD:Net profit"}) == 1
     assert path.read_text(encoding="utf-8").count("Net profit") == 1
+
+
+@pytest.mark.parametrize("measure, value, quote, fine", [
+    ("Net profit", "$5.6 billion", "Net income attributed to shareholders of $5.6 billion", True),
+    ("Operating profit after tax", "$7.5 billion", "Core earnings of $7.5 billion in 2025", True),
+    ("Solvency ratio", "136%", "LICAT ratio of 136%", True),
+    ("New business value", "39.5%", "NBV margin improved to 39.5%", False),
+    ("Net profit", "$7.5 billion", "Core earnings of $7.5 billion", False),
+])
+def test_labels_used_by_manulife(measure, value, quote, fine):
+    from measures import label_problem
+    assert (label_problem(measure, value, quote) == "") is fine

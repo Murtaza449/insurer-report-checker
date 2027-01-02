@@ -1,0 +1,11 @@
+company,figure,company_term,correct_value,confirmed_page,note
+Manulife,Net profit,net income attributed to shareholders,"C$5,572 million",,"Total net income is 6,060"
+Manulife,Operating profit after tax,core earnings,"C$7,521 million",,"Core earnings is Manulife's own measure, not the same as OPAT"
+Manulife,New business value,new business value (NBV),"C$3,533 million",,
+Manulife,New business margin,NBV margin,none,,Only Asia and its markets have one (Asia 39.5%); no group figure found
+Manulife,New sales,APE sales,"C$9,717 million",,
+Manulife,Solvency ratio,LICAT ratio,136%,,"For its main company, The Manufacturers Life Insurance Company"
+Manulife,Embedded value,embedded value,none,,No figure found; the term only appears in general wording
+Manulife,Total assets,total assets,"C$1,025,433 million",,
+Manulife,Shareholders' equity,total shareholders and other equity holders' equity,"C$50,121 million",,"Includes preferred shares; common shareholders only is 43,461"
+Manulife,Dividend per share,dividends per common share,C$1.76,,

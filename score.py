@@ -15,6 +15,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
+from figures import UNSEEN
 from search import words
 
 HERE = Path(__file__).parent
@@ -76,12 +77,17 @@ def main():
     path = HERE / (sys.argv[1] if len(sys.argv) > 1 else "results.csv")
     if not path.exists():
         raise SystemExit(f"No {path.name} yet. Run: python figures.py")
-    results, checks = read(path), read(HERE / "checks.csv")
-    tally, weak = Counter(), []
+    results, checks = read(path), {}
+    for file in sorted(HERE.glob("checks*.csv")):
+        checks.update(read(file))
+    tally, weak, groups = Counter(), [], {}
     for key, result in results.items():
         hand = checks.get(key, {}).get("correct_value") or ""
         verdict = outcome(result, hand)
         tally[verdict] += 1
+        group = "Unseen insurer" if key[0] in UNSEEN else "Used for tuning"
+        if verdict != "unchecked":
+            groups.setdefault(group, []).append(verdict in ("correct", "correct refusal"))
         if verdict in ("wrong", "missed"):
             print(f"{verdict.upper()}: {key[0]}, {key[1]}: tool said "
                   f"{result['value'] or result['status']}, correct is {hand}")
@@ -94,6 +100,8 @@ def main():
     print(f"Reference figures confirmed in the annual report by a person: {confirmed}")
     if checked:
         print(f"Right: {right} of {checked} ({right / checked:.0%})")
+        for group, marks in groups.items():
+            print(f"  {group}: {sum(marks)} of {len(marks)}")
         print(f"Wrong answers given: {tally['wrong']}, figures missed: {tally['missed']}")
     print(f"\nEvidence to look at yourself: {len(weak)}")
     print("\n".join(f"  {line}" for line in weak))

@@ -16,6 +16,7 @@ REPORTS = {
     "AIA": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0415/2026041500897.pdf",
     "Prudential": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300087.pdf",
     "FWD": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0416/2026041600073.pdf",
+    "Manulife": "https://www.manulife.com/content/dam/manulife-com/ca/financial-documents/investors/MFC_SR_2025_Y1_EN.pdf",
 }
 
 
