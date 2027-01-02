@@ -29,9 +29,14 @@ def download(url, path):
 
 
 def read_pages(path):
-    """Return [{page, text}], keeping each table row on one line where possible."""
+    """Read every page in two ways, because one way can't suit both tables and columns.
+
+    "text" goes straight across the page, which keeps table rows together but mixes
+    up side-by-side columns. "plain" follows the PDF's own order, which keeps
+    columns of sentences intact but can split table rows.
+    """
     with pymupdf.open(path) as pdf:
-        return [{"page": number, "text": page.get_text(sort=True)}
+        return [{"page": number, "text": page.get_text(sort=True), "plain": page.get_text()}
                 for number, page in enumerate(pdf, 1)]
 
 

@@ -1,6 +1,7 @@
 """Score the tool's figures against reference figures.
 
-Usage:  python score.py
+Usage:  python score.py                  score results.csv
+        python score.py results_v1.csv   score an earlier run
 
 Reads results.csv (the tool) and checks.csv (the reference figures, taken from
 each company's separate results announcement). "none" or "not reported" there
@@ -9,6 +10,7 @@ the figure in the annual report yourself.
 """
 import csv
 import re
+import sys
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
@@ -71,9 +73,10 @@ def weak_evidence(result):
 
 
 def main():
-    if not (HERE / "results.csv").exists():
-        raise SystemExit("No results.csv yet. Run: python figures.py")
-    results, checks = read(HERE / "results.csv"), read(HERE / "checks.csv")
+    path = HERE / (sys.argv[1] if len(sys.argv) > 1 else "results.csv")
+    if not path.exists():
+        raise SystemExit(f"No {path.name} yet. Run: python figures.py")
+    results, checks = read(path), read(HERE / "checks.csv")
     tally, weak = Counter(), []
     for key, result in results.items():
         hand = checks.get(key, {}).get("correct_value") or ""

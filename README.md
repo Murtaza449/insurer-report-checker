@@ -9,12 +9,12 @@ Answers questions about insurers' annual reports, shows the page and quote behin
 1. **Prepare:** `prepare.py` downloads the 2025 annual reports of AIA, Prudential and FWD, and saves the text of every page.
 2. **Search:** `search.py` finds the passages most likely to hold the answer.
 3. **Ask:** `ask.py` has a small AI model, running on the same machine, answer from those passages only.
-4. **Check:** ordinary code, not AI, confirms that the quote is really in the report and contains the answer. If not, the answer is rejected.
+4. **Check:** ordinary code, not AI, confirms that the quote is really in the report and contains the answer. It also checks that the measure named closest to the number is the one that was asked for (`measures.py`). If anything fails, the tool tries again with the next passages, and after three tries it gives no answer.
 5. **Compare:** `figures.py` repeats this for 10 key figures per insurer and saves them to `results.csv`, next to the term each company uses.
 
 `checks.csv` holds reference figures taken from each company's separate results announcement. The `confirmed_page` column is filled in once a person has seen the figure in the annual report itself. `score.py` compares the two, and lists quotes that are real but don't show what the number is or which year it's for.
 
-The check shows that the evidence is real. It can't tell whether the model picked the wrong year or the wrong measure, which is why accuracy is tested separately.
+The check shows that the evidence is real. It can't tell whether the model picked last year's number, which is why accuracy is tested separately.
 
 ## Run it
 
@@ -30,3 +30,7 @@ python -m pytest
 ```
 
 The reports belong to the companies, so they are downloaded and not stored here.
+
+## What testing changed
+
+The first version got 24 of 30 figures right (`results_v1.csv`). Four wrong answers were real numbers for the wrong measure, such as profit before tax instead of after tax. Two figures were missed: one because the search didn't reach the balance sheet, and one because text from two columns had been mixed together.

@@ -12,12 +12,13 @@ import time
 from pathlib import Path
 
 from ask import answer_question
+from measures import label_problem
 from prepare import load_pages
 from search import Search
 
 RESULTS = Path(__file__).parent / "results.csv"
 COLUMNS = ["company", "figure", "company_term", "status", "value", "page",
-           "quote", "reason", "pages_searched"]
+           "quote", "reason", "attempts", "pages_searched"]
 COMPANIES = ["AIA", "Prudential", "FWD"]
 
 # Each insurer has its own name for a similar measure, so we ask in its own words.
@@ -50,6 +51,12 @@ def make_question(figure, term):
     return f"What was the Group's {term} {when}?"
 
 
+def make_query(figure, term):
+    """Search words only: no "what was the Group's", which matches every page."""
+    statement = " consolidated statement of financial position"
+    return term + (statement if figure in ("Total assets", "Shareholders' equity") else " 2025")
+
+
 def load_done(path):
     if not path.exists():
         return set()
@@ -72,7 +79,9 @@ def run(companies, path=RESULTS, ask=answer_question):
             term = TERMS[figure][COMPANIES.index(company)]
             print(f"[{number}/{len(todo)}] {company}, {figure}...", end=" ", flush=True)
             start = time.time()
-            result = ask(company, make_question(figure, term), searches[company])
+            result = ask(company, make_question(figure, term), searches[company],
+                         query=make_query(figure, term),
+                         extra_check=lambda value, quote: label_problem(figure, value, quote))
             writer.writerow({**result, "figure": figure, "company_term": term,
                              "pages_searched": " ".join(map(str, result["pages_searched"]))})
             file.flush()

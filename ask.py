@@ -16,6 +16,7 @@ from search import Search
 
 URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.environ.get("MODEL", "qwen3.5:4b")
+ATTEMPTS, PASSAGES = 3, 5  # tries per question, and passages read per try
 
 PROMPT = """You extract facts from an insurer's annual report.
 Answer the question using ONLY the numbered passages.
@@ -83,21 +84,45 @@ def check(answer, passages):
     return "supported", page, "the quote is in the report and contains the answer"
 
 
-def answer_question(company, question, search=None, model=ask_model):
+def answer_question(company, question, search=None, model=ask_model, query=None, extra_check=None):
+    """Ask, check, and try again with the next passages if the check fails.
+
+    query:       what to search for, if different from the question
+    extra_check: function(value, quote) returning a problem, or "" if fine
+    """
     search = search or Search(load_pages(company))
-    passages = search.find(question)
-    if not passages:
-        answer = {"found": False, "quote": "", "value": ""}
-    else:
+    searched, hint, best = [], "", None
+    for attempt in range(ATTEMPTS):
+        passages = search.find(query or question, top=PASSAGES, skip=attempt * PASSAGES)
+        if not passages:
+            break
+        searched += [p["page"] for p in passages]
         try:
-            answer = model(question, passages)
+            answer = model(question + hint, passages)
         except (json.JSONDecodeError, KeyError):
             answer = {"found": True, "quote": "", "value": ""}  # unreadable reply: rejected below
-    status, page, reason = check(answer, passages)
-    return {"company": company, "question": question, "status": status,
-            "value": answer.get("value", "") if status == "supported" else "",
-            "page": page, "quote": answer.get("quote", ""), "reason": reason,
-            "pages_searched": [p["page"] for p in passages]}
+        # A quote may run past the end of a passage, so check it against whole pages.
+        pages = dict.fromkeys(p["page"] for p in passages)
+        sources = [{"page": n, "text": text} for n in pages for text in search.full_text(n)]
+        status, page, reason = check(answer, sources)
+        if status == "supported" and extra_check:
+            problem = extra_check(answer["value"], answer["quote"])
+            if problem:
+                status, reason = "rejected", problem
+        result = {"status": status, "page": page, "reason": reason,
+                  "value": answer.get("value", "") if status == "supported" else "",
+                  "quote": answer.get("quote", "")}
+        if status == "supported":
+            best = result
+            break
+        if status == "rejected":
+            hint = f"\n(An earlier answer was rejected because {reason}. Do not repeat it.)"
+        if best is None or status == "rejected":
+            best = result
+    best = best or {"status": "not found", "page": None, "value": "", "quote": "",
+                    "reason": "no passage matched the question"}
+    return {"company": company, "question": question, **best,
+            "attempts": attempt + 1, "pages_searched": searched}
 
 
 if __name__ == "__main__":
