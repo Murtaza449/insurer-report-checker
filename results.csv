@@ -1,6 +1,5 @@
 company,figure,company_term,status,value,page,quote,reason,attempts,pages_searched
 AIA,Net profit,net profit attributable to shareholders,supported,"6,234 US$m",213,"Net profit attributable to shareholders of AIA Group Limited (US$m) 6,234",the quote is in the report and contains the answer,1,213 191 191 213 213
-AIA,Operating profit after tax,operating profit after tax (OPAT),supported,"US$7,171 million",191,"Operating profit after tax 7,171",the quote is in the report and contains the answer,1,34 358 191 34 133
 AIA,New business value,value of new business (VONB),supported,"US$5,516 million",325,"The Group VONB for the year ended 31 December 2025 was US$5,516 million",the quote is in the report and contains the answer,2,362 362 325 7 7 325 325 326 23 133
 AIA,New business margin,VONB margin,supported,58.5%,326,The Group VONB margin for the year ended 31 December 2025 was 58.5 per cent,the quote is in the report and contains the answer,1,326 326 362 27 327
 AIA,New sales,annualised new premiums (ANP),supported,"9,484 US$m",320,"Annualised new premiums (ANP)
@@ -15,7 +14,6 @@ Prudential,Net profit,IFRS profit after tax,supported,"4,119 $m",6,"IFRS profit 
 Prudential,Operating profit after tax,adjusted operating profit after tax,supported,"2,772 $m",39,"Adjusted operating profit after tax
 2,772",the quote is in the report and contains the answer,1,39 270 270 6 38
 Prudential,New business value,new business profit,supported,"$2,782 million",41,"New business profit was up 12 per cent to $2,782 million",the quote is in the report and contains the answer,1,30 41 41 30 51
-Prudential,New business margin,new business margin (% APE),rejected,,6,New business margin (% APE) 42 40,the number belongs to New sales,3,362 362 402 41 362 362 41 361 41 361 6 356 356 362 402
 Prudential,New sales,APE sales,supported,"$6,661m",356,"Annual premium equivalent (APE) sales note (i)
 6,661
 6,202",the quote is in the report and contains the answer,2,41 41 55 55 53 41 9 356 54 9
@@ -27,9 +25,7 @@ Prudential,Dividend per share,total dividend per share,supported,26.60¢,26,"Tot
 26.60¢
 (2024: 23.13¢)",the quote is in the report and contains the answer,1,278 10 26 396 396
 FWD,Net profit,net profit attributable to equity holders,supported,US$166 million,26,Net profit after tax attributable to: Equity Holders of the Company 166,the quote is in the report and contains the answer,2,185 185 167 185 412 20 25 167 26 412
-FWD,Operating profit after tax,operating profit after tax,supported,493 US$m,26,Operating profit after tax 493 452,the quote is in the report and contains the answer,1,234 26 23 234 26
 FWD,New business value,value of new business (VNB),supported,US$945 million,19,"Value of new business (VNB) grew to US$945 million, an increase of 11 per cent.",the quote is in the report and contains the answer,1,19 334 249 19 334
-FWD,New business margin,new business margin,rejected,,,Total new business margin 38.6 %,the quote is not in the report,3,337 337 22 337 22 22 413 334 334 413 21 22 337 334 21
 FWD,New sales,new business sales (APE),supported,"US$2,446 million",19,"New business sales (APE) reached US$2,446 million",the quote is in the report and contains the answer,3,22 413 413 8 19 8 8 8 22 22 10 8 19 8 42
 FWD,Solvency ratio,Group LCSM cover ratio (PCR basis),supported,265%,37,Group LCSM cover ratio (PCR basis)2 265 %,the quote is in the report and contains the answer,1,37 37 36 37 38
 FWD,Embedded value,Group embedded value (EV),supported,"6,850 US$ millions",334,"Group Embedded value (EV) 6,850",the quote is in the report and contains the answer,1,334 334 34 334 334
@@ -37,3 +33,7 @@ FWD,Total assets,total assets,supported,"62,363 US$ millions",28,"Total assets 6
 FWD,Shareholders' equity,total equity attributable to shareholders of the Company,supported,"6,614 US$m",28,"Total equity of the Group attributable to:
 Shareholders of the Company 6,614",the quote is in the report and contains the answer,1,328 28 29 188 188
 FWD,Dividend per share,total dividend per share,supported,US$nil,247,"For the year ended 31 December 2025, there were no dividends paid or declared to the shareholders of the Company (2024: US$nil).",the quote is in the report and contains the answer,2,245 245 247 245 235 247 233 235 233 234
+AIA,Operating profit after tax,operating profit after tax (OPAT),supported,"US$7,136 million",191,"Operating profit after tax attributable to: Shareholders of AIA Group Limited 7,136",the quote is in the report and contains the answer,1,34 358 191 34 133
+Prudential,New business margin,new business margin (% APE),supported,42%,6,New business margin (% APE) 42 40,the quote is in the report and contains the answer,3,362 362 402 41 362 362 41 361 41 361 6 356 356 362 402
+FWD,Operating profit after tax,operating profit after tax,supported,499,23,Operating profit after tax attributable to: Equity Holders of the Company 499,the quote is in the report and contains the answer,1,234 26 23 234 26
+FWD,New business margin,new business margin,supported,38.6%,334,New business margin (% of APE) 38.6 %,the quote is in the report and contains the answer,2,337 337 22 337 22 22 413 334 334 413

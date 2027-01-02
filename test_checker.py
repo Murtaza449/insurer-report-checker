@@ -104,6 +104,7 @@ def test_every_figure_has_a_term_for_every_company():
     ("Total assets", "212,195", "Total assets 212,195 181,876", True),
     ("Dividend per share", "26.60 cents", "total 2025 cash dividend is 26.60 cents per share", True),
     ("New sales", "2,446", "US$2,446 million of APE", True),
+    ("New business margin", "42%", "New business margin (% APE) 42 40", True),
 ])
 def test_number_must_belong_to_the_right_measure(measure, value, quote, fine):
     from measures import label_problem
@@ -139,3 +140,17 @@ def test_second_half_of_a_balance_sheet_is_found():
              + "\n".join(f"Item {n} 5 6" for n in range(30)) + "\nTotal assets 212,195 181,876"}
     found = Search(filler + [sheet]).find("total assets consolidated statement of financial position", top=2)
     assert any("212,195" in p["text"] for p in found)
+
+
+def test_gap_before_percent_sign_does_not_matter():
+    passages = [{"page": 20, "text": "Total new business margin 38.6% 43.5%"}]
+    answer = {"found": True, "quote": "Total new business margin 38.6 %", "value": "38.6 %"}
+    assert check(answer, passages)[0] == "supported"
+
+
+def test_redo_removes_only_the_chosen_figures(tmp_path):
+    from redo import remove
+    path = tmp_path / "results.csv"
+    path.write_text('company,figure,quote\nAIA,Net profit,"a, b\nc"\nFWD,Net profit,d\n', encoding="utf-8")
+    assert remove(path, {"FWD:Net profit"}) == 1
+    assert path.read_text(encoding="utf-8").count("Net profit") == 1

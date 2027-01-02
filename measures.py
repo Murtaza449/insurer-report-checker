@@ -10,7 +10,7 @@ LABELS = {
     "Net profit": r"net profit|npat|profit after tax|profit for the year",
     "Operating profit after tax": r"opat|operating profit after tax",
     "New business value": r"vonb|vnb|value of new business|new business profit",
-    "New business margin": r"(?:vonb|vnb|new business(?: profit)?) margin",
+    "New business margin": r"(?:vonb|vnb|new business(?: profit)?) margin(?: \(% ?(?:of )?ape\))?",
     "New sales": r"annuali[sz]ed new premiums?|\banp\b|\bape\b|new business sales",
     "Solvency ratio": r"capital ratio|cover(?:age)? ratio|solvency ratio",
     "Embedded value": r"\bt?ev equity|\btev\b|embedded value(?: \(ev\))?",

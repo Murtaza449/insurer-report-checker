@@ -34,3 +34,5 @@ The reports belong to the companies, so they are downloaded and not stored here.
 ## What testing changed
 
 The first version got 24 of 30 figures right (`results_v1.csv`). Four wrong answers were real numbers for the wrong measure, such as profit before tax instead of after tax. Two figures were missed: one because the search didn't reach the balance sheet, and one because text from two columns had been mixed together.
+
+Fixing those raised it to 26 of 30 and halved the wrong answers from four to two (`results_v2.csv`). The two left were group totals that included minority owners' profit, because the question hadn't said which version was wanted.

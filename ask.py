@@ -57,7 +57,8 @@ def tidy(text):
     for old, new in (("\u2019", "'"), ("\u2018", "'"), ("\u201c", '"'), ("\u201d", '"'),
                      ("\u2013", "-"), ("\u2014", "-"), ("\u2212", "-")):
         text = text.replace(old, new)
-    return re.sub(r"\s+", " ", text).strip().lower()
+    text = re.sub(r"\s+", " ", text).strip().lower()
+    return re.sub(r" (?=%)", "", text)  # tables often leave a gap before the % sign
 
 
 def numbers(text):

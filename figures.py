@@ -43,6 +43,11 @@ TERMS = {
                              "total equity attributable to shareholders of the Company"),
     "Dividend per share": ("total dividend per share",) * 3,
 }
+# Statements give this profit twice. These two companies headline the shareholders' part.
+NOTES = {(company, "Operating profit after tax"):
+         " Give the amount attributable to shareholders or equity holders of the company, "
+         "not the total that includes non-controlling interests."
+         for company in ("AIA", "FWD")}
 AT_YEAR_END = {"Solvency ratio", "Embedded value", "Total assets", "Shareholders' equity"}
 
 
@@ -60,7 +65,7 @@ def make_query(figure, term):
 def load_done(path):
     if not path.exists():
         return set()
-    with path.open(newline="", encoding="utf-8") as file:
+    with path.open(newline="", encoding="utf-8-sig") as file:
         return {(row["company"], row["figure"]) for row in csv.DictReader(file)}
 
 
@@ -79,7 +84,8 @@ def run(companies, path=RESULTS, ask=answer_question):
             term = TERMS[figure][COMPANIES.index(company)]
             print(f"[{number}/{len(todo)}] {company}, {figure}...", end=" ", flush=True)
             start = time.time()
-            result = ask(company, make_question(figure, term), searches[company],
+            result = ask(company, make_question(figure, term) + NOTES.get((company, figure), ""),
+                         searches[company],
                          query=make_query(figure, term),
                          extra_check=lambda value, quote: label_problem(figure, value, quote))
             writer.writerow({**result, "figure": figure, "company_term": term,
