@@ -103,6 +103,7 @@ def answer_question(company, question, search=None, model=ask_model):
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
+    print("Reading the report and asking the model. This can take a few minutes...", flush=True)
     try:
         result = answer_question(sys.argv[1], sys.argv[2])
     except FileNotFoundError as error:

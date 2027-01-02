@@ -57,3 +57,30 @@ def test_pdf_pages_are_numbered_from_one(tmp_path):
     pdf.save(tmp_path / "report.pdf")
     pages = read_pages(tmp_path / "report.pdf")
     assert [p["page"] for p in pages] == [1, 2] and "second" in pages[1]["text"]
+
+
+def test_figures_are_saved_and_a_second_run_carries_on(tmp_path, monkeypatch):
+    import figures
+    monkeypatch.setattr(figures, "load_pages", lambda company: PAGES)
+    asked = []
+
+    def fake(company, question, search):
+        asked.append(question)
+        if len(asked) == 4:
+            raise OSError("model stopped")
+        return {"company": company, "status": "supported", "value": "1", "page": 2,
+                "quote": "a, \"b\"\nc", "reason": "", "pages_searched": [2, 3]}
+
+    path = tmp_path / "results.csv"
+    with pytest.raises(OSError):
+        figures.run(["AIA"], path, fake)
+    assert len(figures.load_done(path)) == 3
+    figures.run(["AIA"], path, fake)
+    assert len(figures.load_done(path)) == 10 and len(asked) == 11
+    assert len(set(asked)) == 10
+
+
+def test_every_figure_has_a_term_for_every_company():
+    import figures
+    assert len(figures.TERMS) == 10
+    assert all(len(terms) == len(figures.COMPANIES) for terms in figures.TERMS.values())
