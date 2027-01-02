@@ -27,6 +27,7 @@ def test_outcomes():
     assert outcome(no, "6%") == "missed"
     assert outcome(no, "not reported") == "correct refusal"
     assert outcome(yes, "") == "unchecked"
+    assert outcome({**yes, "value": "no dividend"}, "none") == "correct refusal"
 
 
 def test_weak_evidence():

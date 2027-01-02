@@ -1,9 +1,11 @@
-"""Score the tool's figures against the ones looked up by hand.
+"""Score the tool's figures against reference figures.
 
 Usage:  python score.py
 
-Reads results.csv (the tool) and checks.csv (by hand). In checks.csv, write
-"not reported" when a company does not give a figure.
+Reads results.csv (the tool) and checks.csv (the reference figures, taken from
+each company's separate results announcement). "none" or "not reported" there
+means the company has no such figure. Fill in confirmed_page once you have seen
+the figure in the annual report yourself.
 """
 import csv
 import re
@@ -46,10 +48,14 @@ def same(tool, hand):
 def outcome(result, hand):
     if not hand.strip():
         return "unchecked"
-    answered, reported = result["status"] == "supported", hand.strip().lower() != "not reported"
+    answered = result["status"] == "supported"
+    if hand.strip().lower() in ("none", "not reported"):
+        # "No dividend" is right; any amount above zero is not.
+        amount = parse(result["value"]) if answered else None
+        return "wrong" if amount and amount[0] else "correct refusal"
     if not answered:
-        return "missed" if reported else "correct refusal"
-    return "correct" if reported and same(result["value"], hand) else "wrong"
+        return "missed"
+    return "correct" if same(result["value"], hand) else "wrong"
 
 
 def weak_evidence(result):
@@ -80,7 +86,9 @@ def main():
             weak.append(f"{key[0]}, {key[1]}: {weak_evidence(result)} (page {result['page']})")
     checked = sum(tally.values()) - tally["unchecked"]
     right = tally["correct"] + tally["correct refusal"]
-    print(f"\nChecked by hand: {checked} of {len(results)}")
+    confirmed = sum(bool((checks.get(key, {}).get("confirmed_page") or "").strip()) for key in results)
+    print(f"\nScored: {checked} of {len(results)}")
+    print(f"Reference figures confirmed in the annual report by a person: {confirmed}")
     if checked:
         print(f"Right: {right} of {checked} ({right / checked:.0%})")
         print(f"Wrong answers given: {tally['wrong']}, figures missed: {tally['missed']}")
